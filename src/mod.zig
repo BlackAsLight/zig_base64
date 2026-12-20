@@ -1,14 +1,16 @@
 const std = @import("std");
-const allocator = std.heap.wasm_allocator;
+const allocator = std.heap.WasmAllocator;
 const alphabet: *const [64]u8 =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 export fn alloc(len: usize) ?[*]u8 {
-    return (allocator.alloc(u8, len) catch return null).ptr;
+    const ptr = allocator.vtable
+        .alloc(undefined, len, .of(u64), @returnAddress()) orelse return null;
+    return @ptrCast(@alignCast(ptr));
 }
 
 export fn free(ptr: [*]u8, len: usize) void {
-    allocator.free(ptr[0..len]);
+    allocator.vtable.free(undefined, ptr[0..len], .of(u64), @returnAddress());
 }
 
 export fn encode(ptr: [*]u8, iEnd: usize, oEnd: usize) usize {
