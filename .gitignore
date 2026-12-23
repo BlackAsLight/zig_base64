@@ -1,4 +1,5 @@
 .*
 !.gitignore
+!.npmrc
 node_modules/
-out/
+zig-out/
