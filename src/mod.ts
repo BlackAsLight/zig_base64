@@ -14,7 +14,8 @@ function encode<T>(
   input: string | Uint8Array,
   output: (buffer: Uint8Array) => T,
 ): T {
-  const len = input.length * (typeof input === "string" ? 3 : 1);
+  const len = 4 *
+    Math.ceil(typeof input === "string" ? input.length : input.length / 3);
   const ptr = alloc(len) >>> 0;
   if (!ptr) throw new Error("Out of Memory");
 
